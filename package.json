@@ -1,0 +1,16 @@
+{
+    "name": "ptit-edu-fullstack",
+    "version": "1.0.0",
+    "description": "Fullstack Application for PTIT Edu",
+    "scripts": {
+        "start": "concurrently \"npm run server\" \"npm run client\"",
+        "server": "cd server && npm start",
+        "client": "cd client && npm run dev",
+        "install:all": "npm install && cd server && npm install && cd ../client && npm install"
+    },
+    "devDependencies": {
+        "concurrently": "^8.2.2"
+    },
+    "author": "",
+    "license": "ISC"
+}

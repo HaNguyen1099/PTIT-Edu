@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Quản Lý Đào Tạo Tín Chỉ</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Hệ Thống Quản Lý Đào Tạo</h1>
+            <nav>
+                <ul>
+                    <li><a href="#" onclick="showSection('students')">Sinh Viên</a></li>
+                    <li><a href="#" onclick="showSection('lecturers')">Giảng Viên</a></li>
+                    <li><a href="#" onclick="showSection('subjects')">Môn Học</a></li>
+                    <li><a href="#" onclick="showSection('registration')">Đăng Ký Tín Chỉ</a></li>
+                    <li><a href="#" onclick="showSection('reports')">Thống Kê & Báo Cáo</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <main id="main-content">
+            <!-- Dynamic Content Will Be Loaded Here -->
+            <section id="students" class="active-section">
+                <h2>Quản Lý Sinh Viên</h2>
+                <button onclick="openStudentModal()">Thêm Sinh Viên Mới</button>
+                <div id="student-list" class="data-table">
+                    <!-- Table rendered by JS -->
+                </div>
+            </section>
+
+            <section id="lecturers" style="display:none;">
+                <h2>Quản Lý Giảng Viên</h2>
+                <p>Chức năng đang phát triển...</p>
+            </section>
+
+             <section id="subjects" style="display:none;">
+                <h2>Quản Lý Môn Học</h2>
+                <p>Chức năng đang phát triển...</p>
+            </section>
+
+             <section id="registration" style="display:none;">
+                <h2>Đăng Ký Tín Chỉ</h2>
+                <p>Chức năng đang phát triển...</p>
+            </section>
+
+            <section id="reports" style="display:none;">
+                <h2>Thống Kê</h2>
+                <button onclick="loadGPAReport()">Thống Kê Điểm TB</button>
+                <div id="report-output"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="student-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeStudentModal()">&times;</span>
+            <h3>Thêm Sinh Viên</h3>
+            <form id="student-form">
+                <input type="text" id="sv-ma" placeholder="Mã Sinh Viên" required>
+                <input type="text" id="sv-hoten" placeholder="Họ Tên" required>
+                <select id="sv-gioitinh">
+                    <option value="Nam">Nam</option>
+                    <option value="Nu">Nữ</option>
+                </select>
+                <input type="date" id="sv-ngaysinh" required>
+                <input type="email" id="sv-email" placeholder="Email">
+                <input type="text" id="sv-sdt" placeholder="Số Điện Thoại">
+                <input type="text" id="sv-cn" placeholder="Mã Chuyên Ngành (VD: CNTT)">
+                <input type="text" id="sv-nk" placeholder="Mã Niên Khóa (VD: K21)">
+                <button type="submit">Lưu</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
