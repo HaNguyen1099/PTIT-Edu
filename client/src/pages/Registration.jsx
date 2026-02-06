@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Form, Select, Button, message, Card, Input } from 'antd';
+import { Form, Select, Button, message, Card } from 'antd';
 import axios from 'axios';
 
 const Registration = () => {
@@ -17,18 +17,18 @@ const Registration = () => {
         setLoading(true);
         axios.post('/api/register', values)
             .then(() => {
-                message.success('Registration successful!');
+                message.success('Đăng ký thành công!');
                 form.resetFields();
             })
             .catch(err => {
-                message.error('Registration failed: ' + (err.response?.data?.error || err.message));
+                message.error('Đăng ký thất bại: ' + (err.response?.data?.error || err.message));
             })
             .finally(() => setLoading(false));
     };
 
     return (
-        <div style={{ background: '#fff', minHeight: '100vh', padding: '40px 20px' }}>
-            <Card title="Đăng Ký Tín Chỉ" style={{ maxWidth: 600, margin: '0 auto' }}>
+        <div>
+            <Card title="Đăng Ký Tín Chỉ" bordered={false} style={{ borderRadius: 8 }}>
                 <Form form={form} layout="vertical" onFinish={onFinish}>
                     <Form.Item name="MaSinhVien" label="Sinh viên" rules={[{ required: true, message: 'Vui lòng chọn sinh viên' }]}>
                         <Select showSearch optionFilterProp="label" placeholder="Chọn sinh viên">
@@ -50,8 +50,8 @@ const Registration = () => {
                         </Select>
                     </Form.Item>
 
-                    <Form.Item>
-                        <Button type="primary" htmlType="submit" loading={loading} block>
+                    <Form.Item style={{ textAlign: 'center' }}>
+                        <Button type="primary" htmlType="submit" loading={loading}>
                             Đăng ký ngay
                         </Button>
                     </Form.Item>

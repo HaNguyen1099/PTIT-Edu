@@ -543,6 +543,49 @@ app.post('/api/register', (req, res) => {
     });
 });
 
+// Dashboard Statistics API
+app.get('/api/stats/dashboard', (req, res) => {
+    const stats = {};
+
+    // Get total students
+    db.get('SELECT COUNT(*) as total FROM SinhVien', [], (err, row) => {
+        if (err) return res.status(500).json({ error: err.message });
+        stats.totalStudents = row.total;
+
+        // Get total registrations
+        db.get('SELECT COUNT(*) as total FROM DangKy', [], (err, row) => {
+            if (err) return res.status(500).json({ error: err.message });
+            stats.totalRegistrations = row.total;
+
+            // Get total classes
+            db.get('SELECT COUNT(*) as total FROM LopTinChi', [], (err, row) => {
+                if (err) return res.status(500).json({ error: err.message });
+                stats.totalClasses = row.total;
+
+                // Get total courses
+                db.get('SELECT COUNT(*) as total FROM MonHoc', [], (err, row) => {
+                    if (err) return res.status(500).json({ error: err.message });
+                    stats.totalCourses = row.total;
+
+                    // Get total lecturers
+                    db.get('SELECT COUNT(*) as total FROM GiangVien', [], (err, row) => {
+                        if (err) return res.status(500).json({ error: err.message });
+                        stats.totalLecturers = row.total;
+
+                        // Get total departments
+                        db.get('SELECT COUNT(*) as total FROM Khoa', [], (err, row) => {
+                            if (err) return res.status(500).json({ error: err.message });
+                            stats.totalDepartments = row.total;
+
+                            res.json({ data: stats });
+                        });
+                    });
+                });
+            });
+        });
+    });
+});
+
 // 2. Statistical Reports (Thống kê) (Original)
 app.get('/api/stats/gpa', (req, res) => {
     // Example: Avg GPA per student
@@ -557,6 +600,186 @@ app.get('/api/stats/gpa', (req, res) => {
     db.all(sql, [], (err, rows) => {
         if (err) return res.status(500).json({ error: err.message });
         res.json({ data: rows });
+    });
+});
+
+// Student Statistics APIs
+// 1. Student grades with GPA calculation
+app.get('/api/stats/student-grades', (req, res) => {
+    const sql = `
+        SELECT 
+            sv.MaSinhVien,
+            n.HoTen,
+            cn.TenChuyenNganh,
+            nk.TenNienKhoa,
+            COALESCE(SUM(mh.SoTinChi * dktc.DiemTongKet) / NULLIF(SUM(mh.SoTinChi), 0), 0) as DiemTB,
+            COALESCE(SUM(mh.SoTinChi), 0) as TongTinChi,
+            COUNT(DISTINCT dktc.MaMonHoc) as SoMonHoc
+        FROM SinhVien sv
+        JOIN Nguoi n ON sv.MaDinhDanh = n.MaDinhDanh
+        LEFT JOIN ChuyenNganh cn ON sv.MaChuyenNganh = cn.MaChuyenNganh
+        LEFT JOIN NienKhoa nk ON sv.MaNienKhoa = nk.MaNienKhoa
+        LEFT JOIN DangKyTinChi dktc ON sv.MaSinhVien = dktc.MaSinhVien
+        LEFT JOIN MonHoc mh ON dktc.MaMonHoc = mh.MaMonHoc
+        GROUP BY sv.MaSinhVien, n.HoTen, cn.TenChuyenNganh, nk.TenNienKhoa
+        ORDER BY DiemTB DESC
+    `;
+    db.all(sql, [], (err, rows) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json({ data: rows });
+    });
+});
+
+// 2. Student warnings (GPA < 5.0)
+app.get('/api/stats/student-warnings', (req, res) => {
+    const threshold = parseFloat(req.query.threshold) || 5.0;
+    const sql = `
+        SELECT 
+            sv.MaSinhVien,
+            n.HoTen,
+            cn.TenChuyenNganh,
+            COALESCE(SUM(mh.SoTinChi * dktc.DiemTongKet) / NULLIF(SUM(mh.SoTinChi), 0), 0) as DiemTB,
+            COALESCE(SUM(mh.SoTinChi), 0) as TongTinChi,
+            COALESCE(SUM(CASE WHEN dktc.DiemTongKet < 5.0 THEN mh.SoTinChi ELSE 0 END), 0) as TinChiNo
+        FROM SinhVien sv
+        JOIN Nguoi n ON sv.MaDinhDanh = n.MaDinhDanh
+        LEFT JOIN ChuyenNganh cn ON sv.MaChuyenNganh = cn.MaChuyenNganh
+        LEFT JOIN DangKyTinChi dktc ON sv.MaSinhVien = dktc.MaSinhVien
+        LEFT JOIN MonHoc mh ON dktc.MaMonHoc = mh.MaMonHoc
+        GROUP BY sv.MaSinhVien, n.HoTen, cn.TenChuyenNganh
+        HAVING DiemTB < ?
+        ORDER BY DiemTB ASC
+    `;
+    db.all(sql, [threshold], (err, rows) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json({ data: rows });
+    });
+});
+
+// Lecturer Salary APIs
+// 3. Lecturer salary calculation
+app.get('/api/stats/lecturer-salary', (req, res) => {
+    const semester = req.query.semester;
+    const pricePerHour = parseFloat(req.query.price) || 200000; // Default: 200k/hour
+
+    let sql = `
+        SELECT 
+            gv.MaGiangVien,
+            n.HoTen,
+            k.TenKhoa,
+            COALESCE(SUM(mh.SoTinChi * 15), 0) as TongSoGio,
+            COALESCE(SUM(mh.SoTinChi * 15) / 4.0 * ?, 0) as LuongThang,
+            COUNT(DISTINCT ltc.MaLopTinChi) as SoLop
+        FROM GiangVien gv
+        JOIN Nguoi n ON gv.MaDinhDanh = n.MaDinhDanh
+        LEFT JOIN Khoa k ON gv.MaKhoa = k.MaKhoa
+        LEFT JOIN PhanCong pc ON gv.MaGiangVien = pc.MaGiangVien
+        LEFT JOIN LopTinChi ltc ON pc.MaLopTinChi = ltc.MaLopTinChi
+        LEFT JOIN MonHoc mh ON ltc.MaMonHoc = mh.MaMonHoc
+    `;
+
+    const params = [pricePerHour];
+
+    if (semester) {
+        sql += ` WHERE ltc.MaHocKy = ?`;
+        params.push(semester);
+    }
+
+    sql += `
+        GROUP BY gv.MaGiangVien, n.HoTen, k.TenKhoa
+        ORDER BY LuongThang DESC
+    `;
+
+    db.all(sql, params, (err, rows) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json({ data: rows });
+    });
+});
+
+// 4. Lecturer warnings (insufficient teaching hours)
+app.get('/api/stats/lecturer-warnings', (req, res) => {
+    const semester = req.query.semester;
+    const minHours = parseFloat(req.query.minHours) || 120; // Default: 120 hours/semester
+
+    let sql = `
+        SELECT 
+            gv.MaGiangVien,
+            n.HoTen,
+            k.TenKhoa,
+            COALESCE(SUM(mh.SoTinChi * 15), 0) as TongSoGio,
+            COUNT(DISTINCT ltc.MaLopTinChi) as SoLop
+        FROM GiangVien gv
+        JOIN Nguoi n ON gv.MaDinhDanh = n.MaDinhDanh
+        LEFT JOIN Khoa k ON gv.MaKhoa = k.MaKhoa
+        LEFT JOIN PhanCong pc ON gv.MaGiangVien = pc.MaGiangVien
+        LEFT JOIN LopTinChi ltc ON pc.MaLopTinChi = ltc.MaLopTinChi
+        LEFT JOIN MonHoc mh ON ltc.MaMonHoc = mh.MaMonHoc
+    `;
+
+    const params = [];
+
+    if (semester) {
+        sql += ` WHERE ltc.MaHocKy = ?`;
+        params.push(semester);
+    }
+
+    sql += `
+        GROUP BY gv.MaGiangVien, n.HoTen, k.TenKhoa
+        HAVING TongSoGio < ?
+        ORDER BY TongSoGio ASC
+    `;
+
+    params.push(minHours);
+
+    db.all(sql, params, (err, rows) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json({ data: rows });
+    });
+});
+
+// Grade Management APIs
+// Get students in a class with their grades
+app.get('/api/classes/:classId/students', (req, res) => {
+    const { classId } = req.params;
+    const sql = `
+        SELECT 
+            sv.MaSinhVien,
+            n.HoTen,
+            n.Email,
+            dktc.DiemChuyenCan,
+            dktc.DiemGiuaKy,
+            dktc.DiemCuoiKy,
+            dktc.DiemTongKet,
+            dktc.NgayDangKy
+        FROM DangKyTinChi dktc
+        JOIN SinhVien sv ON dktc.MaSinhVien = sv.MaSinhVien
+        JOIN Nguoi n ON sv.MaDinhDanh = n.MaDinhDanh
+        WHERE dktc.MaLopTinChi = ?
+        ORDER BY sv.MaSinhVien
+    `;
+    db.all(sql, [classId], (err, rows) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json({ data: rows });
+    });
+});
+
+// Update student grade
+app.put('/api/grades/:classId/:studentId', (req, res) => {
+    const { classId, studentId } = req.params;
+    const { DiemChuyenCan, DiemGiuaKy, DiemCuoiKy, DiemTongKet } = req.body;
+
+    const sql = `
+        UPDATE DangKyTinChi 
+        SET DiemChuyenCan = ?, DiemGiuaKy = ?, DiemCuoiKy = ?, DiemTongKet = ?
+        WHERE MaLopTinChi = ? AND MaSinhVien = ?
+    `;
+
+    db.run(sql, [DiemChuyenCan, DiemGiuaKy, DiemCuoiKy, DiemTongKet, classId, studentId], function (err) {
+        if (err) return res.status(500).json({ error: err.message });
+        if (this.changes === 0) {
+            return res.status(404).json({ error: 'Không tìm thấy bản ghi' });
+        }
+        res.json({ message: 'Cập nhật điểm thành công' });
     });
 });
 

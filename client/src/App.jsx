@@ -13,7 +13,10 @@ import {
   ApartmentOutlined,
   BankOutlined,
   CalendarOutlined,
-  ReadOutlined
+  ReadOutlined,
+  BarChartOutlined,
+  DollarOutlined,
+  FormOutlined
 } from '@ant-design/icons';
 import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
 import Dashboard from './pages/Dashboard';
@@ -27,6 +30,9 @@ import Rooms from './pages/Rooms';
 import Majors from './pages/Majors';
 import Semesters from './pages/Semesters';
 import AcademicYears from './pages/AcademicYears';
+import StudentStatistics from './pages/StudentStatistics';
+import LecturerSalary from './pages/LecturerSalary';
+import GradeManagement from './pages/GradeManagement';
 
 const { Header, Content, Footer, Sider } = Layout;
 
@@ -50,6 +56,9 @@ const items = [
   getItem(<Link to="/rooms">Phòng học</Link>, '8', <BankOutlined />),
   getItem(<Link to="/semesters">Học kỳ</Link>, '10', <CalendarOutlined />),
   getItem(<Link to="/years">Niên khóa</Link>, '11', <CalendarOutlined />),
+  getItem(<Link to="/grades">Quản lý Điểm</Link>, '14', <FormOutlined />),
+  getItem(<Link to="/student-stats">Thống kê SV</Link>, '12', <BarChartOutlined />),
+  getItem(<Link to="/lecturer-salary">Lương GV</Link>, '13', <DollarOutlined />),
   getItem(<Link to="/registration">Đăng ký</Link>, '5', <ScheduleOutlined />),
 ];
 
@@ -68,7 +77,10 @@ const AppContent = () => {
       '/rooms': 'Phòng học',
       '/majors': 'Chuyên ngành',
       '/semesters': 'Học kỳ',
-      '/years': 'Niên khóa'
+      '/years': 'Niên khóa',
+      '/grades': 'Quản lý Điểm',
+      '/student-stats': 'Thống kê Sinh viên',
+      '/lecturer-salary': 'Lương Giảng viên'
     };
     // Simple matching for sub-paths
     if (map[path]) return map[path];
@@ -96,6 +108,9 @@ const AppContent = () => {
           <Route path="/majors" element={<Majors />} />
           <Route path="/semesters" element={<Semesters />} />
           <Route path="/years" element={<AcademicYears />} />
+          <Route path="/grades" element={<GradeManagement />} />
+          <Route path="/student-stats" element={<StudentStatistics />} />
+          <Route path="/lecturer-salary" element={<LecturerSalary />} />
         </Routes>
       </div>
     </Content>
