@@ -120,8 +120,8 @@ const Students = () => {
         },
         {
             title: 'Niên Khóa',
-            dataIndex: 'TenNienKhoa',
-            key: 'TenNienKhoa',
+            dataIndex: 'TenNienHoc',
+            key: 'TenNienHoc',
         },
         {
             title: 'Hành động',
@@ -213,13 +213,13 @@ const Students = () => {
                     </Row>
                     <Row gutter={16}>
                         <Col span={12}>
-                            <Form.Item name="MaChuyenNganh" label="Chuyên Ngành" rules={[{ required: true }]}>
+                            <Form.Item name="MaNganh" label="Chuyên Ngành" rules={[{ required: true }]}>
                                 <Input placeholder="VD: CNPM" />
                             </Form.Item>
                         </Col>
                         <Col span={12}>
-                            <Form.Item name="MaNienKhoa" label="Niên Khóa" rules={[{ required: true }]}>
-                                <Input placeholder="VD: 2023" />
+                            <Form.Item name="MaNienHoc" label="Niên Học" rules={[{ required: true }]}>
+                                <Input placeholder="VD: 2023-2027" />
                             </Form.Item>
                         </Col>
                     </Row>
@@ -244,7 +244,7 @@ const Students = () => {
                         <Descriptions.Item label="Email">{selectedStudent.Email}</Descriptions.Item>
                         <Descriptions.Item label="SĐT">{selectedStudent.SoDienThoai}</Descriptions.Item>
                         <Descriptions.Item label="Chuyên ngành">{selectedStudent.TenChuyenNganh}</Descriptions.Item>
-                        <Descriptions.Item label="Niên khóa">{selectedStudent.TenNienKhoa}</Descriptions.Item>
+                        <Descriptions.Item label="Niên học">{selectedStudent.TenNienHoc}</Descriptions.Item>
                         <Descriptions.Item label="Hệ đào tạo">{selectedStudent.HinhThucDaoTao}</Descriptions.Item>
                     </Descriptions>
                 )}

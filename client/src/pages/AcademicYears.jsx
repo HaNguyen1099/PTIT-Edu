@@ -35,7 +35,7 @@ const AcademicYears = () => {
     };
 
     const handleEdit = (record) => {
-        setEditingId(record.MaNienKhoa);
+        setEditingId(record.MaNienHoc);
         form.setFieldsValue(record);
         setIsModalOpen(true);
     };
@@ -74,13 +74,13 @@ const AcademicYears = () => {
     };
 
     const filteredYears = years.filter(y =>
-        y.TenNienKhoa.toLowerCase().includes(searchText.toLowerCase()) ||
-        y.MaNienKhoa.toLowerCase().includes(searchText.toLowerCase())
+        y.TenNienHoc.toLowerCase().includes(searchText.toLowerCase()) ||
+        y.MaNienHoc.toLowerCase().includes(searchText.toLowerCase())
     );
 
     const columns = [
-        { title: 'Mã Niên Khóa', dataIndex: 'MaNienKhoa', key: 'MaNienKhoa' },
-        { title: 'Tên Niên Khóa', dataIndex: 'TenNienKhoa', key: 'TenNienKhoa' },
+        { title: 'Mã Niên Khóa', dataIndex: 'MaNienHoc', key: 'MaNienHoc' },
+        { title: 'Tên Niên Khóa', dataIndex: 'TenNienHoc', key: 'TenNienHoc' },
         { title: 'Năm Bắt Đầu', dataIndex: 'NamBatDau', key: 'NamBatDau' },
         { title: 'Năm Kết Thúc', dataIndex: 'NamKetThuc', key: 'NamKetThuc' },
         {
@@ -90,7 +90,7 @@ const AcademicYears = () => {
                 <Space size="small">
                     <Button icon={<EyeOutlined />} onClick={() => handleDetail(record)} />
                     <Button icon={<EditOutlined />} onClick={() => handleEdit(record)} />
-                    <Popconfirm title="Bạn có chắc chắn muốn xóa?" onConfirm={() => handleDelete(record.MaNienKhoa)}>
+                    <Popconfirm title="Bạn có chắc chắn muốn xóa?" onConfirm={() => handleDelete(record.MaNienHoc)}>
                         <Button icon={<DeleteOutlined />} danger />
                     </Popconfirm>
                 </Space>
@@ -116,7 +116,7 @@ const AcademicYears = () => {
                 <Table
                     dataSource={filteredYears}
                     columns={columns}
-                    rowKey="MaNienKhoa"
+                    rowKey="MaNienHoc"
                     loading={loading}
                 />
             </Card>
@@ -128,10 +128,10 @@ const AcademicYears = () => {
                 onOk={handleOk}
             >
                 <Form form={form} layout="vertical">
-                    <Form.Item name="MaNienKhoa" label="Mã Niên Khóa" rules={[{ required: true }]}>
+                    <Form.Item name="MaNienHoc" label="Mã Niên Khóa" rules={[{ required: true }]}>
                         <Input placeholder="VD: K2023" disabled={!!editingId} />
                     </Form.Item>
-                    <Form.Item name="TenNienKhoa" label="Tên Niên Khóa" rules={[{ required: true }]}>
+                    <Form.Item name="TenNienHoc" label="Tên Niên Khóa" rules={[{ required: true }]}>
                         <Input placeholder="VD: Khóa 2023-2027" />
                     </Form.Item>
                     <Form.Item name="NamBatDau" label="Năm Bắt Đầu" rules={[{ required: true }]}>
@@ -151,8 +151,8 @@ const AcademicYears = () => {
             >
                 {selectedYear && (
                     <Descriptions bordered column={1}>
-                        <Descriptions.Item label="Mã niên khóa">{selectedYear.MaNienKhoa}</Descriptions.Item>
-                        <Descriptions.Item label="Tên niên khóa">{selectedYear.TenNienKhoa}</Descriptions.Item>
+                        <Descriptions.Item label="Mã niên khóa">{selectedYear.MaNienHoc}</Descriptions.Item>
+                        <Descriptions.Item label="Tên niên khóa">{selectedYear.TenNienHoc}</Descriptions.Item>
                         <Descriptions.Item label="Năm bắt đầu">{selectedYear.NamBatDau}</Descriptions.Item>
                         <Descriptions.Item label="Năm kết thúc">{selectedYear.NamKetThuc}</Descriptions.Item>
                     </Descriptions>

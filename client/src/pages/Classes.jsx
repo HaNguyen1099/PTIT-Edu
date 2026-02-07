@@ -114,7 +114,7 @@ const Classes = () => {
         { title: 'Mã Lớp', dataIndex: 'MaLopTinChi', key: 'MaLopTinChi' },
         { title: 'Tên Lớp', dataIndex: 'TenLopTinChi', key: 'TenLopTinChi' },
         { title: 'Môn học', dataIndex: 'TenMonHoc', key: 'TenMonHoc' },
-        { title: 'Học kỳ', dataIndex: 'TenHocKy', key: 'TenHocKy' },
+        { title: 'Học kỳ', dataIndex: 'MaHocKy', key: 'MaHocKy' },
         {
             title: 'Sĩ số',
             key: 'enrollment',

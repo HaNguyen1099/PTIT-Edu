@@ -47,7 +47,7 @@ const Majors = () => {
     };
 
     const handleEdit = (record) => {
-        setEditingId(record.MaChuyenNganh);
+        setEditingId(record.MaNganh);
         form.setFieldsValue(record);
         setIsModalOpen(true);
     };
@@ -87,11 +87,11 @@ const Majors = () => {
 
     const filteredMajors = majors.filter(m =>
         m.TenChuyenNganh.toLowerCase().includes(searchText.toLowerCase()) ||
-        m.MaChuyenNganh.toLowerCase().includes(searchText.toLowerCase())
+        m.MaNganh.toLowerCase().includes(searchText.toLowerCase())
     );
 
     const columns = [
-        { title: 'Mã Chuyên Ngành', dataIndex: 'MaChuyenNganh', key: 'MaChuyenNganh' },
+        { title: 'Mã Chuyên Ngành', dataIndex: 'MaNganh', key: 'MaNganh' },
         { title: 'Tên Chuyên Ngành', dataIndex: 'TenChuyenNganh', key: 'TenChuyenNganh' },
         { title: 'Khoa', dataIndex: 'TenKhoa', key: 'TenKhoa' },
         {
@@ -101,7 +101,7 @@ const Majors = () => {
                 <Space size="small">
                     <Button icon={<EyeOutlined />} onClick={() => handleDetail(record)} />
                     <Button icon={<EditOutlined />} onClick={() => handleEdit(record)} />
-                    <Popconfirm title="Bạn có chắc chắn muốn xóa?" onConfirm={() => handleDelete(record.MaChuyenNganh)}>
+                    <Popconfirm title="Bạn có chắc chắn muốn xóa?" onConfirm={() => handleDelete(record.MaNganh)}>
                         <Button icon={<DeleteOutlined />} danger />
                     </Popconfirm>
                 </Space>
@@ -127,7 +127,7 @@ const Majors = () => {
                 <Table
                     dataSource={filteredMajors}
                     columns={columns}
-                    rowKey="MaChuyenNganh"
+                    rowKey="MaNganh"
                     loading={loading}
                 />
             </Card>
@@ -139,7 +139,7 @@ const Majors = () => {
                 onOk={handleOk}
             >
                 <Form form={form} layout="vertical">
-                    <Form.Item name="MaChuyenNganh" label="Mã Chuyên Ngành" rules={[{ required: true, message: 'Vui lòng nhập mã' }]}>
+                    <Form.Item name="MaNganh" label="Mã Chuyên Ngành" rules={[{ required: true, message: 'Vui lòng nhập mã' }]}>
                         <Input placeholder="VD: CNPM" disabled={!!editingId} />
                     </Form.Item>
                     <Form.Item name="TenChuyenNganh" label="Tên Chuyên Ngành" rules={[{ required: true, message: 'Vui lòng nhập tên' }]}>
@@ -163,7 +163,7 @@ const Majors = () => {
             >
                 {selectedMajor && (
                     <Descriptions bordered column={1}>
-                        <Descriptions.Item label="Mã chuyên ngành">{selectedMajor.MaChuyenNganh}</Descriptions.Item>
+                        <Descriptions.Item label="Mã chuyên ngành">{selectedMajor.MaNganh}</Descriptions.Item>
                         <Descriptions.Item label="Tên chuyên ngành">{selectedMajor.TenChuyenNganh}</Descriptions.Item>
                         <Descriptions.Item label="Khoa">{selectedMajor.TenKhoa}</Descriptions.Item>
                     </Descriptions>

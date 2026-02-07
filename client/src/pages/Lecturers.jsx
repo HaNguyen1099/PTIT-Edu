@@ -155,6 +155,28 @@ const Lecturers = () => {
                     </Row>
                     <Row gutter={16}>
                         <Col span={12}>
+                            <Form.Item name="GioiTinh" label="Giới Tính">
+                                <Select placeholder="Chọn giới tính">
+                                    <Select.Option value="Nam">Nam</Select.Option>
+                                    <Select.Option value="Nữ">Nữ</Select.Option>
+                                </Select>
+                            </Form.Item>
+                        </Col>
+                        <Col span={12}>
+                            <Form.Item name="Email" label="Email">
+                                <Input placeholder="example@ptit.edu.vn" />
+                            </Form.Item>
+                        </Col>
+                    </Row>
+                    <Row gutter={16}>
+                        <Col span={12}>
+                            <Form.Item name="SoDienThoai" label="Số Điện Thoại">
+                                <Input placeholder="0123456789" />
+                            </Form.Item>
+                        </Col>
+                    </Row>
+                    <Row gutter={16}>
+                        <Col span={12}>
                             <Form.Item name="HocVi" label="Học Vị" rules={[{ required: true }]}>
                                 <Select>
                                     <Select.Option value="Thạc sĩ">Thạc sĩ</Select.Option>
