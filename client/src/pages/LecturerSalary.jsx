@@ -9,7 +9,6 @@ const LecturerSalary = () => {
     const [semesters, setSemesters] = useState([]);
     const [loading, setLoading] = useState(true);
     const [selectedSemester, setSelectedSemester] = useState('');
-    const [pricePerHour, setPricePerHour] = useState(200000);
     const [minHours, setMinHours] = useState(120);
 
     useEffect(() => {
@@ -20,7 +19,7 @@ const LecturerSalary = () => {
         if (selectedSemester || semesters.length > 0) {
             fetchData();
         }
-    }, [selectedSemester, pricePerHour, minHours]);
+    }, [selectedSemester, minHours]);
 
     const fetchSemesters = async () => {
         try {
@@ -39,7 +38,7 @@ const LecturerSalary = () => {
         try {
             const semester = selectedSemester || (semesters.length > 0 ? semesters[0].MaHocKy : '');
             const [salaryRes, warningsRes] = await Promise.all([
-                axios.get(`/api/stats/lecturer-salary?semester=${semester}&price=${pricePerHour}`),
+                axios.get(`/api/stats/lecturer-salary?semester=${semester}`),
                 axios.get(`/api/stats/lecturer-warnings?semester=${semester}&minHours=${minHours}`)
             ]);
             setLecturers(salaryRes.data.data);
@@ -78,11 +77,11 @@ const LecturerSalary = () => {
             sorter: (a, b) => (a.SoLop || 0) - (b.SoLop || 0),
         },
         {
-            title: 'Tổng giờ',
-            dataIndex: 'TongSoGio',
-            key: 'TongSoGio',
-            sorter: (a, b) => (a.TongSoGio || 0) - (b.TongSoGio || 0),
-            render: h => <span>{h || 0} giờ</span>
+            title: 'Tổng tiết',
+            dataIndex: 'TongSoTiet',
+            key: 'TongSoTiet',
+            sorter: (a, b) => (a.TongSoTiet || 0) - (b.TongSoTiet || 0),
+            render: h => <span>{h || 0} tiết</span>
         },
         {
             title: 'Lương tháng',
@@ -99,10 +98,10 @@ const LecturerSalary = () => {
             title: 'Trạng thái',
             key: 'status',
             render: (_, record) => {
-                const hours = record.TongSoGio || 0;
-                if (hours < minHours) {
-                    return <Tag color="red" icon={<WarningOutlined />}>Thiếu giờ</Tag>;
-                } else if (hours >= 240) {
+                const tiet = record.TongSoTiet || 0;
+                if (tiet < minHours) {
+                    return <Tag color="red" icon={<WarningOutlined />}>Thiếu tiết</Tag>;
+                } else if (tiet >= 240) {
                     return <Tag color="orange">Quá tải</Tag>;
                 }
                 return <Tag color="green">Bình thường</Tag>;
@@ -161,11 +160,11 @@ const LecturerSalary = () => {
 
             {/* Configuration Alert */}
             <Alert
-                message="Cấu hình tính lương"
+                message="Công thức tính lương"
                 description={
                     <div>
-                        <p><b>Công thức:</b> Lương tháng = (Tổng giờ dạy ÷ 4) × Đơn giá/giờ</p>
-                        <p><b>Quy đổi:</b> 1 tín chỉ = 15 giờ</p>
+                        <p><b>Công thức:</b> Lương tháng = (Tổng số tiết × Đơn giá/tiết) ÷ 4 tháng</p>
+                        <p><b>Nguồn dữ liệu:</b> Số tiết và đơn giá lấy từ bảng Phân Công Giảng Dạy (mỗi phân công có đơn giá riêng)</p>
                     </div>
                 }
                 type="info"
@@ -189,7 +188,7 @@ const LecturerSalary = () => {
                             ))}
                         </Select>
                     </Space>
-                    <Space>
+                    {/* <Space>
                         <span>Đơn giá/giờ:</span>
                         <InputNumber
                             value={pricePerHour}
@@ -199,15 +198,15 @@ const LecturerSalary = () => {
                             style={{ width: 150 }}
                             addonAfter="₫"
                         />
-                    </Space>
+                    </Space> */}
                     <Space>
-                        <span>Ngưỡng giờ tối thiểu:</span>
+                        <span>Ngưỡng tiết tối thiểu:</span>
                         <InputNumber
                             value={minHours}
                             onChange={setMinHours}
                             min={0}
                             style={{ width: 100 }}
-                            addonAfter="giờ"
+                            addonAfter="tiết"
                         />
                     </Space>
                 </Space>

@@ -8,17 +8,30 @@ const Registration = () => {
     const [loading, setLoading] = useState(false);
     const [form] = Form.useForm();
 
+    const fetchClasses = () => {
+        axios.get('/api/classes').then(res => setClasses(res.data.data));
+    };
+
     useEffect(() => {
         axios.get('/api/students').then(res => setStudents(res.data.data));
-        axios.get('/api/classes').then(res => setClasses(res.data.data));
+        fetchClasses();
     }, []);
+
+    const onClassChange = (maLopTinChi) => {
+        const selectedClass = classes.find(c => c.MaLopTinChi === maLopTinChi);
+        if (selectedClass) {
+            form.setFieldValue('MaHocKy', selectedClass.MaHocKy);
+        }
+    };
 
     const onFinish = (values) => {
         setLoading(true);
+        // values đã chứa MaSinhVien, MaLopTinChi, MaHocKy (ẩn)
         axios.post('/api/register', values)
             .then(() => {
                 message.success('Đăng ký thành công!');
                 form.resetFields();
+                fetchClasses(); // Cập nhật lại sĩ số sau khi đăng ký thành công
             })
             .catch(err => {
                 message.error('Đăng ký thất bại: ' + (err.response?.data?.error || err.message));
@@ -41,13 +54,18 @@ const Registration = () => {
                     </Form.Item>
 
                     <Form.Item name="MaLopTinChi" label="Lớp tín chỉ" rules={[{ required: true, message: 'Vui lòng chọn lớp' }]}>
-                        <Select showSearch optionFilterProp="label" placeholder="Chọn lớp tín chỉ">
+                        <Select showSearch optionFilterProp="label" placeholder="Chọn lớp tín chỉ" onChange={onClassChange}>
                             {classes.map(c => (
                                 <Select.Option key={c.MaLopTinChi} value={c.MaLopTinChi} label={`${c.MaLopTinChi} - ${c.TenLopTinChi}`}>
-                                    {c.TenLopTinChi} ({c.TenMonHoc}) - Sĩ số: {c.SiSoThucTe}/{c.SiSoToiDa}
+                                    {c.TenLopTinChi} ({c.TenMonHoc}) - Học kỳ: {c.MaHocKy} - Sĩ số: {c.SiSoThucTe}/{c.SiSoToiDa}
                                 </Select.Option>
                             ))}
                         </Select>
+                    </Form.Item>
+
+                    {/* Field ẩn để lưu MaHocKy, tự động điền khi chọn lớp */}
+                    <Form.Item name="MaHocKy" hidden>
+                        <input />
                     </Form.Item>
 
                     <Form.Item style={{ textAlign: 'center' }}>

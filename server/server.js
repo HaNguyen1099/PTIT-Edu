@@ -560,8 +560,24 @@ app.get('/api/semesters', async (req, res) => {
     }
 });
 
+const MAX_SEMESTER_WEEKS = 16;
+const MAX_SEMESTER_DAYS = MAX_SEMESTER_WEEKS * 7; // 112 ngày
+
+function validateSemesterDuration(NgayBatDau, NgayKetThuc) {
+    const start = new Date(NgayBatDau);
+    const end = new Date(NgayKetThuc);
+    const diffDays = Math.round((end - start) / (1000 * 60 * 60 * 24));
+    if (diffDays <= 0)
+        return 'Ngày kết thúc phải sau ngày bắt đầu.';
+    if (diffDays > MAX_SEMESTER_DAYS)
+        return `Thời gian học kỳ tối đa ${MAX_SEMESTER_WEEKS} tuần (${MAX_SEMESTER_DAYS} ngày). Hiện tại: ${Math.ceil(diffDays / 7)} tuần.`;
+    return null;
+}
+
 app.post('/api/semesters', async (req, res) => {
     const { MaHocKy, TenHocKy, NgayBatDau, NgayKetThuc } = req.body;
+    const err16 = validateSemesterDuration(NgayBatDau, NgayKetThuc);
+    if (err16) return res.status(400).json({ error: err16 });
     try {
         await pool.request()
             .input('MaHocKy', sql.VarChar(20), MaHocKy)
@@ -578,6 +594,8 @@ app.post('/api/semesters', async (req, res) => {
 app.put('/api/semesters/:id', async (req, res) => {
     const { id } = req.params;
     const { TenHocKy, NgayBatDau, NgayKetThuc } = req.body;
+    const err16 = validateSemesterDuration(NgayBatDau, NgayKetThuc);
+    if (err16) return res.status(400).json({ error: err16 });
     try {
         await pool.request()
             .input('TenHocKy', sql.NVarChar(50), TenHocKy)
@@ -607,7 +625,7 @@ app.delete('/api/semesters/:id', async (req, res) => {
 app.get('/api/assignments', async (req, res) => {
     try {
         const result = await pool.request().query(`
-            SELECT pc.*, gv.MaGiangVien, n.HoTen as TenGiangVien, l.TenLopTinChi
+            SELECT pc.*, n.HoTen as TenGiangVien, l.TenLopTinChi
             FROM PhanCongGiangDay pc
             JOIN GiangVien gv ON pc.MaGiangVien = gv.MaGiangVien
             JOIN Nguoi n ON gv.MaDinhDanh = n.MaDinhDanh
@@ -620,16 +638,20 @@ app.get('/api/assignments', async (req, res) => {
 });
 
 app.post('/api/assignments', async (req, res) => {
-    const { MaGiangVien, MaLopTinChi, SoTiet, DonGiaTiet } = req.body;
+    const { MaGiangVien, MaLopTinChi, MaHocKy, SoTiet, DonGiaTiet } = req.body;
+    console.log(`[POST /api/assignments] Received:`, { MaGiangVien, MaLopTinChi, MaHocKy, SoTiet, DonGiaTiet });
     try {
         await pool.request()
             .input('MaGiangVien', sql.VarChar(20), MaGiangVien)
             .input('MaLopTinChi', sql.VarChar(20), MaLopTinChi)
+            .input('MaHocKy', sql.VarChar(20), MaHocKy)
             .input('SoTiet', sql.Int, SoTiet)
             .input('DonGiaTiet', sql.Decimal(18, 2), DonGiaTiet)
-            .query('INSERT INTO PhanCongGiangDay (MaGiangVien, MaLopTinChi, SoTiet, DonGiaTiet) VALUES (@MaGiangVien, @MaLopTinChi, @SoTiet, @DonGiaTiet)');
-        res.json({ message: 'Assignment created' });
+            .execute('sp_PhanCongGiangDay');
+        console.log(`[POST /api/assignments] Success: GV=${MaGiangVien} -> Lop=${MaLopTinChi}`);
+        res.json({ message: 'Phân công giảng dạy thành công!' });
     } catch (err) {
+        console.error(`[POST /api/assignments] Error:`, err.message);
         res.status(500).json({ error: err.message });
     }
 });
@@ -766,7 +788,7 @@ app.get('/api/classes', async (req, res) => {
 });
 
 app.post('/api/classes', async (req, res) => {
-    const { MaLopTinChi, TenLopTinChi, MaMonHoc, SiSoToiDa, SiSoThucTe } = req.body;
+    const { MaLopTinChi, TenLopTinChi, MaMonHoc, SiSoToiDa, SiSoThucTe, MaHocKy } = req.body;
     try {
         await pool.request()
             .input('MaLopTinChi', sql.VarChar(20), MaLopTinChi)
@@ -774,7 +796,8 @@ app.post('/api/classes', async (req, res) => {
             .input('MaMonHoc', sql.VarChar(20), MaMonHoc)
             .input('SiSoToiDa', sql.Int, SiSoToiDa)
             .input('SiSoThucTe', sql.Int, SiSoThucTe)
-            .query('INSERT INTO LopTinChi (MaLopTinChi, TenLopTinChi, MaMonHoc, SiSoToiDa, SiSoThucTe) VALUES (@MaLopTinChi, @TenLopTinChi, @MaMonHoc, @SiSoToiDa, @SiSoThucTe)');
+            .input('MaHocKy', sql.VarChar(20), MaHocKy)
+            .query('INSERT INTO LopTinChi (MaLopTinChi, TenLopTinChi, MaMonHoc, SiSoToiDa, SiSoThucTe, MaHocKy) VALUES (@MaLopTinChi, @TenLopTinChi, @MaMonHoc, @SiSoToiDa, @SiSoThucTe, @MaHocKy)');
         res.json({ message: 'Class created', id: MaLopTinChi });
     } catch (err) {
         res.status(500).json({ error: err.message });
@@ -813,16 +836,18 @@ app.delete('/api/classes/:id', async (req, res) => {
 
 // 5. Registration (DangKyTinChi)
 app.post('/api/register', async (req, res) => {
-    const { MaSinhVien, MaLopTinChi } = req.body;
+    const { MaSinhVien, MaLopTinChi, MaHocKy } = req.body;
+    console.log(`[POST /api/register] Received:`, { MaSinhVien, MaLopTinChi, MaHocKy });
     try {
         await pool.request()
             .input('MaSinhVien', sql.VarChar(20), MaSinhVien)
             .input('MaLopTinChi', sql.VarChar(20), MaLopTinChi)
-            .input('ThoiGianDangKy', sql.DateTime, new Date())
-            .input('TrangThai', sql.NVarChar(50), 'Đã đăng ký')
-            .query('INSERT INTO DangKyTinChi (MaSinhVien, MaLopTinChi, ThoiGianDangKy, TrangThai) VALUES (@MaSinhVien, @MaLopTinChi, @ThoiGianDangKy, @TrangThai)');
-        res.json({ message: 'Registered successfully' });
+            .input('MaHocKy', sql.VarChar(20), MaHocKy)
+            .execute('sp_DangKyTinChi');
+        console.log(`[POST /api/register] Success: SV=${MaSinhVien} -> Lop=${MaLopTinChi} (HK=${MaHocKy})`);
+        res.json({ message: 'Đăng ký tín chỉ thành công!' });
     } catch (err) {
+        console.error(`[POST /api/register] Error:`, err.message);
         res.status(500).json({ error: err.message });
     }
 });
@@ -933,7 +958,6 @@ app.get('/api/stats/student-warnings', async (req, res) => {
 // Lecturer Salary APIs
 app.get('/api/stats/lecturer-salary', async (req, res) => {
     const semester = req.query.semester;
-    const pricePerHour = parseFloat(req.query.price) || 200000;
 
     try {
         let query = `
@@ -941,23 +965,20 @@ app.get('/api/stats/lecturer-salary', async (req, res) => {
                 gv.MaGiangVien,
                 n.HoTen,
                 k.TenKhoa,
-                COALESCE(SUM(mh.SoTinChi * 15), 0) as TongSoGio,
-                COALESCE(SUM(mh.SoTinChi * 15) / 4.0 * @pricePerHour, 0) as LuongThang,
-                COUNT(DISTINCT ltc.MaLopTinChi) as SoLop
+                COALESCE(SUM(pc.SoTiet), 0) as TongSoTiet,
+                COALESCE(SUM(pc.SoTiet * pc.DonGiaTiet) / 4.0, 0) as LuongThang,
+                COUNT(DISTINCT pc.MaLopTinChi) as SoLop
             FROM GiangVien gv
             JOIN Nguoi n ON gv.MaDinhDanh = n.MaDinhDanh
             LEFT JOIN Khoa k ON gv.MaKhoa = k.MaKhoa
             LEFT JOIN PhanCongGiangDay pc ON gv.MaGiangVien = pc.MaGiangVien
             LEFT JOIN LopTinChi ltc ON pc.MaLopTinChi = ltc.MaLopTinChi
-            LEFT JOIN MonHoc mh ON ltc.MaMonHoc = mh.MaMonHoc
         `;
 
-        const request = pool.request().input('pricePerHour', sql.Float, pricePerHour);
+        const request = pool.request();
 
         if (semester) {
-            query += ` WHERE ltc.MaLopTinChi IN (
-                SELECT MaLopTinChi FROM DangKyTinChi WHERE MaHocKy = @semester
-            )`;
+            query += ` WHERE ltc.MaHocKy = @semester`;
             request.input('semester', sql.VarChar(20), semester);
         }
 
@@ -983,29 +1004,26 @@ app.get('/api/stats/lecturer-warnings', async (req, res) => {
                 gv.MaGiangVien,
                 n.HoTen,
                 k.TenKhoa,
-                COALESCE(SUM(mh.SoTinChi * 15), 0) as TongSoGio,
-                COUNT(DISTINCT ltc.MaLopTinChi) as SoLop
+                COALESCE(SUM(pc.SoTiet), 0) as TongSoTiet,
+                COUNT(DISTINCT pc.MaLopTinChi) as SoLop
             FROM GiangVien gv
             JOIN Nguoi n ON gv.MaDinhDanh = n.MaDinhDanh
             LEFT JOIN Khoa k ON gv.MaKhoa = k.MaKhoa
             LEFT JOIN PhanCongGiangDay pc ON gv.MaGiangVien = pc.MaGiangVien
             LEFT JOIN LopTinChi ltc ON pc.MaLopTinChi = ltc.MaLopTinChi
-            LEFT JOIN MonHoc mh ON ltc.MaMonHoc = mh.MaMonHoc
         `;
 
         const request = pool.request().input('minHours', sql.Float, minHours);
 
         if (semester) {
-            query += ` WHERE ltc.MaLopTinChi IN (
-                SELECT MaLopTinChi FROM DangKyTinChi WHERE MaHocKy = @semester
-            )`;
+            query += ` WHERE ltc.MaHocKy = @semester`;
             request.input('semester', sql.VarChar(20), semester);
         }
 
         query += `
             GROUP BY gv.MaGiangVien, n.HoTen, k.TenKhoa
-            HAVING COALESCE(SUM(mh.SoTinChi * 15), 0) < @minHours
-            ORDER BY TongSoGio ASC
+            HAVING COALESCE(SUM(pc.SoTiet), 0) < @minHours
+            ORDER BY TongSoTiet ASC
         `;
 
         const result = await request.query(query);

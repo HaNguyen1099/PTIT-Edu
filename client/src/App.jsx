@@ -16,7 +16,8 @@ import {
   ReadOutlined,
   BarChartOutlined,
   DollarOutlined,
-  FormOutlined
+  FormOutlined,
+  SolutionOutlined
 } from '@ant-design/icons';
 import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
 import Dashboard from './pages/Dashboard';
@@ -33,6 +34,7 @@ import AcademicYears from './pages/AcademicYears';
 import StudentStatistics from './pages/StudentStatistics';
 import LecturerSalary from './pages/LecturerSalary';
 import GradeManagement from './pages/GradeManagement';
+import TeachingAssignment from './pages/TeachingAssignment';
 
 const { Header, Content, Footer, Sider } = Layout;
 
@@ -57,6 +59,7 @@ const items = [
   getItem(<Link to="/semesters">Học kỳ</Link>, '10', <CalendarOutlined />),
   getItem(<Link to="/years">Niên khóa</Link>, '11', <CalendarOutlined />),
   getItem(<Link to="/grades">Quản lý Điểm</Link>, '14', <FormOutlined />),
+  getItem(<Link to="/assignments">Phân công GD</Link>, '15', <SolutionOutlined />),
   getItem(<Link to="/student-stats">Thống kê SV</Link>, '12', <BarChartOutlined />),
   getItem(<Link to="/lecturer-salary">Lương GV</Link>, '13', <DollarOutlined />),
   getItem(<Link to="/registration">Đăng ký</Link>, '5', <ScheduleOutlined />),
@@ -79,6 +82,7 @@ const AppContent = () => {
       '/semesters': 'Học kỳ',
       '/years': 'Niên khóa',
       '/grades': 'Quản lý Điểm',
+      '/assignments': 'Phân Công Giảng Dạy',
       '/student-stats': 'Thống kê Sinh viên',
       '/lecturer-salary': 'Lương Giảng viên'
     };
@@ -109,6 +113,7 @@ const AppContent = () => {
           <Route path="/semesters" element={<Semesters />} />
           <Route path="/years" element={<AcademicYears />} />
           <Route path="/grades" element={<GradeManagement />} />
+          <Route path="/assignments" element={<TeachingAssignment />} />
           <Route path="/student-stats" element={<StudentStatistics />} />
           <Route path="/lecturer-salary" element={<LecturerSalary />} />
         </Routes>

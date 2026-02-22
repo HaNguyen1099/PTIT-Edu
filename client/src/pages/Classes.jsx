@@ -212,10 +212,10 @@ const Classes = () => {
                             </Form.Item>
                         </Col>
                     </Row>
-                    <Form.Item name="MaNienKhoa" label="Niên Khóa">
+                    <Form.Item name="MaNienHoc" label="Niên Khóa">
                         <Select placeholder="Chọn niên khóa">
                             {years.map(y => (
-                                <Select.Option key={y.MaNienKhoa} value={y.MaNienKhoa}>{y.TenNienKhoa}</Select.Option>
+                                <Select.Option key={y.MaNienHoc} value={y.MaNienHoc}>{y.TenNienHoc}</Select.Option>
                             ))}
                         </Select>
                     </Form.Item>

@@ -79,7 +79,11 @@ const Semesters = () => {
             form.resetFields();
             fetchSemesters();
         } catch (error) {
-            notification.error({ message: 'Lỗi lưu thông tin học kỳ' });
+            if (error?.errorFields) return; // validation error — Ant Design tự hiển thị
+            notification.error({
+                message: 'Lỗi lưu thông tin học kỳ',
+                description: error?.response?.data?.error || error.message
+            });
         }
     };
 
@@ -144,11 +148,34 @@ const Semesters = () => {
                     <Form.Item name="TenHocKy" label="Tên Học Kỳ" rules={[{ required: true }]}>
                         <Input placeholder="VD: Học kỳ 1 năm 2023" />
                     </Form.Item>
-                    <Form.Item name="NgayBatDau" label="Ngày Bắt Đầu" rules={[{ required: true }]}>
-                        <DatePicker style={{ width: '100%' }} />
+                    <Form.Item name="NgayBatDau" label="Ngày Bắt Đầu" rules={[{ required: true, message: 'Vui lòng chọn ngày bắt đầu' }]}>
+                        <DatePicker
+                            style={{ width: '100%' }}
+                            format="DD/MM/YYYY"
+                            onChange={() => form.validateFields(['NgayKetThuc'])}
+                        />
                     </Form.Item>
-                    <Form.Item name="NgayKetThuc" label="Ngày Kết Thúc" rules={[{ required: true }]}>
-                        <DatePicker style={{ width: '100%' }} />
+                    <Form.Item
+                        name="NgayKetThuc"
+                        label="Ngày Kết Thúc"
+                        dependencies={['NgayBatDau']}
+                        rules={[
+                            { required: true, message: 'Vui lòng chọn ngày kết thúc' },
+                            ({ getFieldValue }) => ({
+                                validator(_, value) {
+                                    const start = getFieldValue('NgayBatDau');
+                                    if (!value || !start) return Promise.resolve();
+                                    if (value.isBefore(start) || value.isSame(start))
+                                        return Promise.reject(new Error('Ngày kết thúc phải sau ngày bắt đầu'));
+                                    const weeks = value.diff(start, 'week');
+                                    if (weeks > 16)
+                                        return Promise.reject(new Error(`Thời gian học kỳ tối đa 16 tuần (hiện tại: ${weeks} tuần)`));
+                                    return Promise.resolve();
+                                }
+                            })
+                        ]}
+                    >
+                        <DatePicker style={{ width: '100%' }} format="DD/MM/YYYY" />
                     </Form.Item>
                 </Form>
             </Modal>
