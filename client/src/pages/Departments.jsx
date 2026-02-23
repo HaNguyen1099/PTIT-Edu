@@ -82,6 +82,8 @@ const Departments = () => {
     const columns = [
         { title: 'Mã Khoa', dataIndex: 'MaKhoa', key: 'MaKhoa' },
         { title: 'Tên Khoa', dataIndex: 'TenKhoa', key: 'TenKhoa' },
+        { title: 'Địa Chỉ', dataIndex: 'DiaChi', key: 'DiaChi' },
+        { title: 'Số Điện Thoại', dataIndex: 'SoDienThoai', key: 'SoDienThoai' },
         {
             title: 'Hành động',
             key: 'action',
@@ -134,6 +136,12 @@ const Departments = () => {
                     <Form.Item name="TenKhoa" label="Tên Khoa" rules={[{ required: true, message: 'Vui lòng nhập tên khoa' }]}>
                         <Input placeholder="VD: Công nghệ thông tin" />
                     </Form.Item>
+                    <Form.Item name="DiaChi" label="Địa Chỉ">
+                        <Input placeholder="VD: Tầng 3, Nhà A1" />
+                    </Form.Item>
+                    <Form.Item name="SoDienThoai" label="Số Điện Thoại">
+                        <Input placeholder="VD: 0123456789" />
+                    </Form.Item>
                 </Form>
             </Modal>
 
@@ -147,6 +155,8 @@ const Departments = () => {
                     <Descriptions bordered column={1}>
                         <Descriptions.Item label="Mã Khoa">{selectedDepartment.MaKhoa}</Descriptions.Item>
                         <Descriptions.Item label="Tên Khoa">{selectedDepartment.TenKhoa}</Descriptions.Item>
+                        <Descriptions.Item label="Địa Chỉ">{selectedDepartment.DiaChi || '—'}</Descriptions.Item>
+                        <Descriptions.Item label="Số Điện Thoại">{selectedDepartment.SoDienThoai || '—'}</Descriptions.Item>
                     </Descriptions>
                 )}
             </Modal>

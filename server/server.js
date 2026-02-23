@@ -283,12 +283,14 @@ app.get('/api/departments', async (req, res) => {
 });
 
 app.post('/api/departments', async (req, res) => {
-    const { MaKhoa, TenKhoa } = req.body;
+    const { MaKhoa, TenKhoa, DiaChi, SoDienThoai } = req.body;
     try {
         await pool.request()
             .input('MaKhoa', sql.VarChar(20), MaKhoa)
             .input('TenKhoa', sql.NVarChar(100), TenKhoa)
-            .query('INSERT INTO Khoa (MaKhoa, TenKhoa) VALUES (@MaKhoa, @TenKhoa)');
+            .input('DiaChi', sql.NVarChar(200), DiaChi || null)
+            .input('SoDienThoai', sql.VarChar(20), SoDienThoai || null)
+            .query('INSERT INTO Khoa (MaKhoa, TenKhoa, DiaChi, SoDienThoai) VALUES (@MaKhoa, @TenKhoa, @DiaChi, @SoDienThoai)');
         res.json({ message: 'Department created', id: MaKhoa });
     } catch (err) {
         res.status(500).json({ error: err.message });
@@ -296,13 +298,15 @@ app.post('/api/departments', async (req, res) => {
 });
 
 app.put('/api/departments/:id', async (req, res) => {
-    const { TenKhoa } = req.body;
+    const { TenKhoa, DiaChi, SoDienThoai } = req.body;
     const { id } = req.params;
     try {
         await pool.request()
             .input('TenKhoa', sql.NVarChar(100), TenKhoa)
+            .input('DiaChi', sql.NVarChar(200), DiaChi || null)
+            .input('SoDienThoai', sql.VarChar(20), SoDienThoai || null)
             .input('MaKhoa', sql.VarChar(20), id)
-            .query('UPDATE Khoa SET TenKhoa = @TenKhoa WHERE MaKhoa = @MaKhoa');
+            .query('UPDATE Khoa SET TenKhoa = @TenKhoa, DiaChi = @DiaChi, SoDienThoai = @SoDienThoai WHERE MaKhoa = @MaKhoa');
         res.json({ message: 'Department updated' });
     } catch (err) {
         res.status(500).json({ error: err.message });
@@ -720,9 +724,10 @@ app.delete('/api/schedule', async (req, res) => {
 app.get('/api/courses', async (req, res) => {
     try {
         const result = await pool.request().query(`
-            SELECT m.*, k.TenKhoa 
+            SELECT m.*, k.TenKhoa, cn.TenChuyenNganh 
             FROM MonHoc m
             LEFT JOIN Khoa k ON m.MaKhoa = k.MaKhoa
+            LEFT JOIN ChuyenNganh cn ON m.MaNganh = cn.MaNganh
         `);
         res.json({ data: result.recordset });
     } catch (err) {
@@ -731,14 +736,19 @@ app.get('/api/courses', async (req, res) => {
 });
 
 app.post('/api/courses', async (req, res) => {
-    const { MaMonHoc, TenMonHoc, SoTinChi, MaKhoa } = req.body;
+    const { MaMonHoc, TenMonHoc, SoTinChi, MaKhoa, MaNganh, LoaiMon } = req.body;
+    // Ràng buộc: MaNganh null => môn cơ bản
+    const resolvedMaNganh = MaNganh || null;
+    const resolvedLoaiMon = !resolvedMaNganh ? 'CoBan' : (LoaiMon || 'ChuyenNganh');
     try {
         await pool.request()
             .input('MaMonHoc', sql.VarChar(20), MaMonHoc)
             .input('TenMonHoc', sql.NVarChar(100), TenMonHoc)
             .input('SoTinChi', sql.Int, SoTinChi)
             .input('MaKhoa', sql.VarChar(20), MaKhoa)
-            .query('INSERT INTO MonHoc (MaMonHoc, TenMonHoc, SoTinChi, MaKhoa) VALUES (@MaMonHoc, @TenMonHoc, @SoTinChi, @MaKhoa)');
+            .input('MaNganh', sql.VarChar(20), resolvedMaNganh)
+            .input('LoaiMon', sql.NVarChar(20), resolvedLoaiMon)
+            .query('INSERT INTO MonHoc (MaMonHoc, TenMonHoc, SoTinChi, MaKhoa, MaNganh, LoaiMon) VALUES (@MaMonHoc, @TenMonHoc, @SoTinChi, @MaKhoa, @MaNganh, @LoaiMon)');
         res.json({ message: 'Course created', id: MaMonHoc });
     } catch (err) {
         res.status(500).json({ error: err.message });
@@ -747,14 +757,19 @@ app.post('/api/courses', async (req, res) => {
 
 app.put('/api/courses/:id', async (req, res) => {
     const { id } = req.params;
-    const { TenMonHoc, SoTinChi, MaKhoa } = req.body;
+    const { TenMonHoc, SoTinChi, MaKhoa, MaNganh, LoaiMon } = req.body;
+    // Ràng buộc: MaNganh null => môn cơ bản
+    const resolvedMaNganh = MaNganh || null;
+    const resolvedLoaiMon = !resolvedMaNganh ? 'CoBan' : (LoaiMon || 'ChuyenNganh');
     try {
         await pool.request()
             .input('TenMonHoc', sql.NVarChar(100), TenMonHoc)
             .input('SoTinChi', sql.Int, SoTinChi)
             .input('MaKhoa', sql.VarChar(20), MaKhoa)
+            .input('MaNganh', sql.VarChar(20), resolvedMaNganh)
+            .input('LoaiMon', sql.NVarChar(20), resolvedLoaiMon)
             .input('MaMonHoc', sql.VarChar(20), id)
-            .query('UPDATE MonHoc SET TenMonHoc = @TenMonHoc, SoTinChi = @SoTinChi, MaKhoa = @MaKhoa WHERE MaMonHoc = @MaMonHoc');
+            .query('UPDATE MonHoc SET TenMonHoc = @TenMonHoc, SoTinChi = @SoTinChi, MaKhoa = @MaKhoa, MaNganh = @MaNganh, LoaiMon = @LoaiMon WHERE MaMonHoc = @MaMonHoc');
         res.json({ message: 'Course updated' });
     } catch (err) {
         res.status(500).json({ error: err.message });
@@ -768,6 +783,62 @@ app.delete('/api/courses/:id', async (req, res) => {
             .input('MaMonHoc', sql.VarChar(20), id)
             .query('DELETE FROM MonHoc WHERE MaMonHoc = @MaMonHoc');
         res.json({ message: 'Course deleted' });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// 3.1 Prerequisites (YeuCauMonHoc)
+app.get('/api/courses/:id/prerequisites', async (req, res) => {
+    const { id } = req.params;
+    try {
+        const result = await pool.request()
+            .input('MaMonHoc', sql.VarChar(20), id)
+            .query(`
+                SELECT yc.MaMonHocTienQuyet, mh.TenMonHoc, mh.SoTinChi
+                FROM YeuCauMonHoc yc
+                JOIN MonHoc mh ON yc.MaMonHocTienQuyet = mh.MaMonHoc
+                WHERE yc.MaMonHocSau = @MaMonHoc
+            `);
+        res.json({ data: result.recordset });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/api/courses/:id/prerequisites', async (req, res) => {
+    const { id } = req.params;
+    const { MaMonTienQuyet } = req.body;
+
+    if (!MaMonTienQuyet) return res.status(400).json({ error: 'Vui lòng chọn môn tiên quyết.' });
+    if (MaMonTienQuyet === id) return res.status(400).json({ error: 'Môn học không thể là tiên quyết của chính nó.' });
+
+    try {
+        // Kiểm tra đã tồn tại chưa
+        const exists = await pool.request()
+            .input('MaMonHoc', sql.VarChar(20), id)
+            .input('MaMonTienQuyet', sql.VarChar(20), MaMonTienQuyet)
+            .query('SELECT 1 FROM YeuCauMonHoc WHERE MaMonHocSau = @MaMonHoc AND MaMonHocTienQuyet = @MaMonTienQuyet');
+        if (exists.recordset.length > 0) return res.status(400).json({ error: 'Môn tiên quyết này đã được thêm rồi.' });
+
+        await pool.request()
+            .input('MaMonHoc', sql.VarChar(20), id)
+            .input('MaMonTienQuyet', sql.VarChar(20), MaMonTienQuyet)
+            .query('INSERT INTO YeuCauMonHoc (MaMonHocSau, MaMonHocTienQuyet) VALUES (@MaMonHoc, @MaMonTienQuyet)');
+        res.json({ message: 'Đã thêm môn tiên quyết.' });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+app.delete('/api/courses/:id/prerequisites/:preId', async (req, res) => {
+    const { id, preId } = req.params;
+    try {
+        await pool.request()
+            .input('MaMonHoc', sql.VarChar(20), id)
+            .input('MaMonTienQuyet', sql.VarChar(20), preId)
+            .query('DELETE FROM YeuCauMonHoc WHERE MaMonHocSau = @MaMonHoc AND MaMonHocTienQuyet = @MaMonTienQuyet');
+        res.json({ message: 'Đã xóa môn tiên quyết.' });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
